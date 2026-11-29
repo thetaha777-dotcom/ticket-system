@@ -65,6 +65,14 @@ void main() {
     expect(OutcomeLook.of(ScanOutcome.campaignQr).color, AppColors.bad);
   });
 
+  test('new sessions default to the Render API', () {
+    expect(Session(store: MemoryStore()).serverUrl, defaultServerUrl);
+    expect(
+      defaultServerUrl,
+      'https://biletflow-ticket-system-api.onrender.com',
+    );
+  });
+
   test('session restores a saved token and forgets a rejected one', () async {
     final store = MemoryStore()..values.addAll({'token': 'saved', 'language': 'kk', 'server_url': 'http://other:9000'});
     final session = _session(_server(), store: store);
@@ -77,6 +85,15 @@ void main() {
     await rejected.restore();
     expect(rejected.isSignedIn, isFalse);
     expect(store.values.containsKey('token'), isFalse);
+  });
+
+  test('session migrates the old emulator server URL to the default', () async {
+    final store = MemoryStore()..values['server_url'] = 'http://10.0.2.2:8000/';
+    final session = _session(_server(), store: store);
+    await session.restore();
+
+    expect(session.serverUrl, defaultServerUrl);
+    expect(await store.read('server_url'), defaultServerUrl);
   });
 
   testWidgets('sign-in shows the assigned events', (tester) async {

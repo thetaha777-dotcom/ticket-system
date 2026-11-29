@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     password_reset_expire_mins: int = 30
 
     frontend_url: str = "http://localhost:5173"   
+    mail_frontend_url: str = "http://localhost:5173"
     api_public_url: str = "http://localhost:8000"  
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
 
@@ -28,7 +29,7 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_tls: bool = False
     resend_api_key: str = ""
-    email_from: str = "BiletFlow <no-reply@biletflow.local>"
+    email_from: str = "BiletFlow <no-reply@biletflow.me>"
 
     currency: str = "KZT"
     default_timezone: str = "Asia/Almaty"

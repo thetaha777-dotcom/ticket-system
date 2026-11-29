@@ -42,7 +42,7 @@ def notify(
     if in_app:
         db.add(Notification(user_id=user.id, type=type_, title=title, body=body, link=link, emailed=email))
     if email:
-        full_link = f"{settings.frontend_url}{link}" if link and link.startswith("/") else link
+        full_link = f"{settings.mail_frontend_url}{link}" if link and link.startswith("/") else link
         text = body + (f"\n\n{full_link}" if full_link else "")
         message = mailer.Email(
             to=user.email, subject=title, text=text, html=_render_html(title, body, full_link), attachments=attachments or []

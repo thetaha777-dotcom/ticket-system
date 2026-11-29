@@ -1,0 +1,6 @@
+# Everything from requirements.txt plus the tools used for tests and code checks.
+# Install:  pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+ruff>=0.8
+pypdf==7.1.1      # reads the generated PDF tickets back in the tests

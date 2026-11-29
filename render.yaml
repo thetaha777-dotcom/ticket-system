@@ -25,8 +25,14 @@ services:
         value: https://biletflow-ticket-system-web.onrender.com
       - key: CORS_ORIGINS
         value: https://biletflow-ticket-system-web.onrender.com
+      - key: MAIL_FRONTEND_URL
+        value: https://biletflow.me
       - key: EMAIL_BACKEND
-        value: console
+        value: resend
+      - key: EMAIL_FROM
+        value: "BiletFlow <no-reply@biletflow.me>"
+      - key: RESEND_API_KEY
+        sync: false
       - key: SEED_DEMO_DATA
         value: "false"
 

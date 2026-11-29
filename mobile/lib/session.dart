@@ -34,7 +34,11 @@ class MemoryStore implements KeyValueStore {
 }
 
 /// Override at build time:  flutter run --dart-define=API_URL=http://192.168.1.20:8000
-const defaultServerUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000');
+const defaultServerUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'https://biletflow-ticket-system-api.onrender.com',
+);
+const _previousDefaultServerUrl = 'http://10.0.2.2:8000';
 
 const supportedLanguages = ['kk', 'ru', 'en'];
 
@@ -57,7 +61,15 @@ class Session extends ChangeNotifier {
 
   Future<void> restore() async {
     final savedUrl = await store.read('server_url');
-    if (savedUrl != null && savedUrl.isNotEmpty) api.baseUrl = savedUrl;
+    if (savedUrl != null && savedUrl.isNotEmpty) {
+      final normalizedUrl = ApiClient.normalizeBaseUrl(savedUrl);
+      if (normalizedUrl == _previousDefaultServerUrl) {
+        api.baseUrl = defaultServerUrl;
+        await store.write('server_url', defaultServerUrl);
+      } else {
+        api.baseUrl = normalizedUrl;
+      }
+    }
     final savedLanguage = await store.read('language');
     if (supportedLanguages.contains(savedLanguage)) _language = savedLanguage!;
     final token = await store.read('token');
