@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_tls: bool = False
+    resend_api_key: str = ""
     email_from: str = "BiletFlow <no-reply@biletflow.local>"
 
     currency: str = "KZT"
