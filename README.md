@@ -35,7 +35,176 @@ You need Docker Desktop (or Docker Engine with the Compose plugin).
 ```bash
 docker compose up --build
 ```
+The first start builds the images, creates the database, applies the migrations and loads demo data,
+so expect it to take a few minutes. Then open:
 
+| What | Address |
+|---|---|
+| Web app | http://localhost:8080 |
+| Interactive API documentation (Swagger UI) | http://localhost:8000/docs |
+| Mailbox with every email the platform "sends" (Mailpit) | http://localhost:8025 |
+
+Stop with `Ctrl+C`. `docker compose down` removes the containers; add `-v` to also delete the database.
+If startup fails with "port is already allocated", another program is using 8080, 8000, 8025 or 5432:
+stop it or change the port mapping in `docker-compose.yml`.
+
+### Demo accounts
+
+All of them use the password **`Demo12345`**.
+
+| Email | Role | What to try |
+|---|---|---|
+| `attendee@example.com` | Attendee | Has tickets for two events and an open support conversation |
+| `organizer@example.com` | Organizer | Owns six demo events (free, paid, assigned seating, draft, completed, cancelled) |
+| `staff@example.com` | Event Admin | Sign in with this account in the **mobile app** to scan tickets |
+| `admin@example.com` | Platform Admin | Opens the admin portal at `/admin` |
+
+Promo codes that work on "Jazz Evening on the Roof": `EARLY20` (20 % off) and `STUDENT1000`
+(1 000 ₸ off each Standard ticket).
+
+## Run it for development (without Docker for the code)
+
+Prerequisites: Python 3.13, Node.js (current LTS), Flutter 3 (only for the mobile app), and Docker
+for the database.
+
+You still need a PostgreSQL database. The easiest way is to start only the database and the mailbox
+from the Compose file:
+
+```bash
+docker compose up -d db mail
+```
+
+### 1. API
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+
+cp .env.example .env                 # Windows: copy .env.example .env
+                                     # then edit .env: at least set SECRET_KEY
+alembic upgrade head                 # create the tables
+python -m app.seed                   # optional: load the demo data
+fastapi dev app/main.py              # http://localhost:8000/docs, restarts when you save a file
+```
+
+To see emails in Mailpit instead of the server log, set `EMAIL_BACKEND=smtp` in `.env`.
+
+Key settings (the full list, with comments, is in `.env.example`):
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs login tokens and ticket QR codes. Generate your own: `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+| `EMAIL_BACKEND` | `log` prints emails to the server log; `smtp` sends them to Mailpit |
+| `VITE_API_URL` | (`frontend/.env`) where the web app finds the API |
+
+### 2. Web app
+
+```bash
+cd frontend
+npm install
+npm run dev                          # http://localhost:5173
+```
+
+The web app calls the API at `http://localhost:8000` unless `VITE_API_URL` says otherwise
+(see `frontend/.env.example`).
+
+### 3. Mobile app
+
+```bash
+cd mobile
+flutter pub get
+flutter run                          # Android emulator: reaches the API at http://10.0.2.2:8000
+```
+
+On a real phone, put the phone and the computer on the same Wi-Fi and type the computer's address
+(for example `http://192.168.1.20:8000`) into the **Server address** field of the sign-in screen.
+Details: [mobile/README.md](mobile/README.md).
+
+## Tests and checks
+
+API tests run on an in-memory SQLite database by default:
+
+```bash
+pytest
+```
+
+To run the same tests on PostgreSQL, including the concurrency tests that SQLite skips, create an
+empty test database once and point `TEST_DATABASE_URL` at it:
+
+```bash
+docker compose exec db createdb -U biletflow biletflow_test
+
+# macOS / Linux
+TEST_DATABASE_URL=postgresql+psycopg2://biletflow:biletflow@localhost:5432/biletflow_test pytest
+
+# Windows (PowerShell)
+$env:TEST_DATABASE_URL="postgresql+psycopg2://biletflow:biletflow@localhost:5432/biletflow_test"; pytest
+```
+
+Style and the other apps:
+
+```bash
+ruff check app tests scripts
+
+cd frontend && npm run build && npm run i18n:check    # type-check, build, compare the three languages
+cd mobile && flutter analyze && flutter test
+```
+
+GitHub Actions runs all of this on every push (`.github/workflows/ci.yml`).
+More in [docs/TESTING.md](docs/TESTING.md).
+
+## Repository layout
+
+```
+app/                    FastAPI application
+  core/                 settings, database session, security helpers (passwords, tokens, ticket QR signature)
+  shared/               errors, email, QR images, PDF tickets, calendar files, image upload
+  auth/ users/          registration, sign-in, roles, organizer profile, payout account
+  venues/ events/       venues with the predefined seat map; events, seating, staff, reports
+  tickets/ orders/      ticket types, tickets, checkout, simulated payments, refunds
+  activation/           Paid Sales Activation checklist (per event)
+  promos/               promo campaigns, promo codes, Campaign QR codes
+  checkin/              ticket verification for the mobile app
+  support/              support cases and message threads
+  notifications/ audit/ in-app + email notifications; audit log and event history
+  analytics/ admin/     organizer analytics; platform administration
+  seed.py               demo data
+alembic/                database migrations
+tests/                  automated API tests
+frontend/               Vue web app
+mobile/                 Flutter check-in app
+docs/                   documentation
+scripts/                documentation generators: export_openapi.py (API reference), export_schema.py (table reference)
+```
+
+Every feature module (everything except `core/` and `shared/`) follows the same pattern:
+`models.py` (database tables), `schemas.py` (request and response shapes), `services.py` (the rules)
+and `routes.py` (the HTTP endpoints). [docs/BACKEND_GUIDE.md](docs/BACKEND_GUIDE.md) explains it.
+
+## Documentation
+
+| Document | What's in it |
+|---|---|
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Guided walk through the whole product |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit together, known limitations |
+| [docs/TESTING.md](docs/TESTING.md) | Test strategy and how to run each suite |
+| [mobile/README.md](mobile/README.md) | Building and running the check-in app |
+
+## What is deliberately not here
+
+Following the SRS scope: real payments and payouts, real identity verification, a visual venue
+editor, offline scanning, App Store / Google Play publication, ticket resale, recurring events.
+Known limitations and ideas for a production version are listed at the end of
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Team and license
+Aissulu Kalpen, 202315164
+Zhangir Karimzhan, 202382173
+Arsen Ablay, 202337968
+Alina Issanbekova, 202340520
+Takhmina Aitkulova, 202336582
+"All rights reserved - academic project"
 
 
 
