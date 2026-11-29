@@ -70,7 +70,7 @@ def make_engine(url: str):
     return create_engine(url, pool_pre_ping=True, pool_size=10, max_overflow=20)
 
 
-engine = make_engine(settings.DATABASE_URL)
+engine = make_engine(settings.sqlalchemy_database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
