@@ -21,9 +21,9 @@ RUN chmod +x docker-entrypoint.sh \
     && chown -R appuser /code
 USER appuser
 
-EXPOSE 8000
+EXPOSE 10000
 
 # The entrypoint applies database migrations (and loads demo data when SEED_DEMO_DATA=true),
 # then starts the server given in CMD.
 ENTRYPOINT ["./docker-entrypoint.sh"]
-CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
+CMD ["fastapi", "run", "app/main.py", "--host", "0.0.0.0", "--port", "10000"]
