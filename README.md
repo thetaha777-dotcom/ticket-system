@@ -206,6 +206,7 @@ Known limitations and ideas for a production version are listed at the end of
 | Arsen Ablay | 202337968 |  worked on the web application, its structure, functionality, testing and deployment. |
 | Alina Issanbekova | 202340520 |  primarily worked on the backend. Worked on the entities organization and their functionality, such as venues, tickets, orders, etc. Worked on testing. |
 | Takhmina Aitkulova | 202336582 |  primarily worked on the backend. Created and organized the repository; mainly worked on auth, core, sessions, and notifications functionality, did minor work on other entities. |
+
 "All rights reserved - academic project"
 
 
