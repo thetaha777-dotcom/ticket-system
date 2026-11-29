@@ -180,16 +180,21 @@ scripts/                documentation generators: export_openapi.py (API referen
 
 Every feature module (everything except `core/` and `shared/`) follows the same pattern:
 `models.py` (database tables), `schemas.py` (request and response shapes), `services.py` (the rules)
-and `routes.py` (the HTTP endpoints). [docs/BACKEND_GUIDE.md](docs/BACKEND_GUIDE.md) explains it.
+and `routes.py` (the HTTP endpoints).
 
 ## Documentation
 
-| Document | What's in it |
+| Document |
 |---|---|
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Guided walk through the whole product |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit together, known limitations |
-| [docs/TESTING.md](docs/TESTING.md) | Test strategy and how to run each suite |
-| [mobile/README.md](mobile/README.md) | Building and running the check-in app |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| [docs/TESTING.md](docs/TESTING.md) | 
+| [docs/API.md](docs/API.md) | 
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 
+| [docs/DATABASE_TABLES.md](docs/DATABASE_TABLES.md) | 
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | 
+| [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | 
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | 
+| [mobile/README.md](mobile/README.md) |
 
 ## What is deliberately not here
 
