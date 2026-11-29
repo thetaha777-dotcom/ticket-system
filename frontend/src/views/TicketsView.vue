@@ -39,7 +39,21 @@ onMounted(async () => {
       <RouterLink class="btn btn-primary" :to="{ name: 'home' }">{{ $t('order.browse') }}</RouterLink>
     </div>
     <div v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <TicketPass v-for="ticket in shown" :key="ticket.id" :ticket="ticket" />
+      <TicketPass v-for="ticket in shown" :key="ticket.id" :ticket="ticket" class="my-ticket-pass" />
     </div>
   </div>
 </template>
+
+<style scoped>
+:deep(.my-ticket-pass .pass) {
+  display: flex;
+  height: 620px;
+  flex-direction: column;
+}
+
+:deep(.my-ticket-pass .pass > div:first-child) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+</style>
