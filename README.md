@@ -185,7 +185,7 @@ and `routes.py` (the HTTP endpoints).
 ## Documentation
 
 | Document |
-|---|---|
+|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | [docs/TESTING.md](docs/TESTING.md) | 
 | [docs/API.md](docs/API.md) | 
